@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PubMed AI Dashboard</title>
+</head>
+
+<body>
+
+<h1>🧬 PubMed AI Dashboard</h1>
+
+<input type="text" id="query" placeholder="Enter topic like DNA">
+<button onclick="fetchData()">Analyze</button>
+
+<div id="results"></div>
+
+<script>
+async function fetchData() {
+    const query = document.getElementById("query").value;
+
+    console.log("User input:", query);  // 🔥 DEBUG
+
+    const url = `/api/analyze/?query=${encodeURIComponent(query)}`;
+
+    const res = await fetch(url);
+    const data = await res.json();
+
+    console.log("Backend response:", data); // 🔥 DEBUG
+
+    const container = document.getElementById("results");
+    container.innerHTML = "";
+
+    if (data.top_topics && data.top_topics.length > 0) {
+        data.top_topics.forEach(item => {
+            container.innerHTML += `
+                <div style="border:1px solid #ccc; margin:10px; padding:10px;">
+                    <h3>${item.topic_name}</h3>
+                    <p>Growth: ${item.growth_pct}</p>
+                    <p>Forecast: ${item.forecast_2030}</p>
+                </div>
+            `;
+        });
+    } else {
+        container.innerHTML = "<p>No results found</p>";
+    }
+}
+</script>
+
+</body>
+</html>
